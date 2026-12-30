@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class TriangulatorTest {
     @Test
@@ -207,5 +208,68 @@ public class TriangulatorTest {
         Assertions.assertEquals(2, r.polygons.size());
         Assertions.assertEquals(3, r.polygons.get(0).getNormalIndices().size());
         Assertions.assertEquals(3, r.polygons.get(1).getNormalIndices().size());
+    }
+
+    private static Polygon createPolygon(List<Integer> v, List<Integer> t, List<Integer> n){
+        Polygon p = new Polygon();
+
+        if (v != null) {
+            p.getVertexIndices().addAll(new ArrayList<>(v));
+        }
+        if (t != null) {
+            p.getTextureVertexIndices().addAll(new ArrayList<>(t));
+        }
+        if (n != null) {
+            p.getNormalIndices().addAll(n);
+        }
+        return p;
+    }
+
+    @Test
+    public void testSimpleTriangulationTexturesInPolygonNotCopyWhenLessOrMore(){
+        Model m = new Model();
+        m.vertices.add(new Vector3f(0, 0, 0));
+        m.vertices.add(new Vector3f(0, 1, 0));
+        m.vertices.add(new Vector3f(1, 1, 0));
+        m.vertices.add(new Vector3f(1, 0, 0));
+        m.textureVertices.add(new Vector2f(1, 1));
+        m.textureVertices.add(new Vector2f(1, 2));
+        m.textureVertices.add(new Vector2f(2, 5));
+
+        m.polygons.add(createPolygon(List.of(0, 1, 2, 3), List.of(1, 0, 2, 0), null));
+        m.polygons.add(createPolygon(List.of(3, 2, 1, 0), List.of(1, 0, 2), null));
+        m.polygons.add(createPolygon(List.of(2, 1, 3, 0), List.of(1, 0, 2, 0, 1), null));
+
+        Model r = Triangulator.triangulate(m);
+
+        Assertions.assertEquals(6, r.polygons.size());
+        int[] expected = {3, 3, 0, 0, 0, 0};
+        for (int i = 0; i < expected.length; i++){
+            Assertions.assertEquals(expected[i], r.polygons.get(i).getTextureVertexIndices().size());
+        }
+    }
+
+    @Test
+    public void testSimpleTriangulationNormalsInPolygonNotCopyWhenLess(){
+        Model m = new Model();
+        m.vertices.add(new Vector3f(0, 0, 0));
+        m.vertices.add(new Vector3f(0, 1, 0));
+        m.vertices.add(new Vector3f(1, 1, 0));
+        m.vertices.add(new Vector3f(1, 0, 0));
+        m.normals.add(new Vector3f(1, 1, 1));
+        m.normals.add(new Vector3f(1, 2, 1));
+        m.normals.add(new Vector3f(2, 5, 1));
+
+        m.polygons.add(createPolygon(List.of(0, 1, 2, 3), null, List.of(1, 0, 2, 0)));
+        m.polygons.add(createPolygon(List.of(3, 2, 1, 0), null, List.of(1, 0, 2)));
+        m.polygons.add(createPolygon(List.of(2, 1, 3, 0), null, List.of(1, 0, 2, 0, 1)));
+
+        Model r = Triangulator.triangulate(m);
+
+        Assertions.assertEquals(6, r.polygons.size());
+        int[] expected = {3, 3, 0, 0, 0, 0};
+        for (int i = 0; i < expected.length; i++){
+            Assertions.assertEquals(expected[i], r.polygons.get(i).getNormalIndices().size());
+        }
     }
 }

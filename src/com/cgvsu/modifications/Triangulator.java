@@ -24,11 +24,11 @@ public class Triangulator {
             Polygon t = new Polygon();
             t.setVertexIndices(extract3(p.getVertexIndices(), 0, i, i + 1));
 
-            if (p.getTextureVertexIndices().size() > 0) {
+            if (p.getTextureVertexIndices().size() == p.getVertexIndices().size()) {
                 t.setTextureVertexIndices(extract3(p.getTextureVertexIndices(), 0, i, i + 1));
             }
 
-            if (p.getNormalIndices().size() > 0) {
+            if (p.getNormalIndices().size() == p.getVertexIndices().size()) {
                 t.setNormalIndices(extract3(p.getNormalIndices(), 0, i, i + 1));
             }
             ans.add(t);
