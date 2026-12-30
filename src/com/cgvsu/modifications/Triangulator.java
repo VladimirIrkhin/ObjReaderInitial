@@ -31,6 +31,29 @@ public class Triangulator {
             v.add(b);
             v.add(c);
             t.setVertexIndices(v);
+
+            if (p.getTextureVertexIndices().size() > 0) {
+                int d = p.getTextureVertexIndices().get(0);
+                int e = p.getTextureVertexIndices().get(i);
+                int f = p.getTextureVertexIndices().get(i + 1);
+                ArrayList<Integer> w = new ArrayList<>();
+                w.add(d);
+                w.add(e);
+                w.add(f);
+                t.setTextureVertexIndices(w);
+            }
+
+            if (p.getNormalIndices().size() > 0) {
+                int d = p.getNormalIndices().get(0);
+                int e = p.getNormalIndices().get(i);
+                int f = p.getNormalIndices().get(i + 1);
+                ArrayList<Integer> w = new ArrayList<>();
+                w.add(d);
+                w.add(e);
+                w.add(f);
+                t.setNormalIndices(w);
+            }
+
             ans.add(t);
 
         }
