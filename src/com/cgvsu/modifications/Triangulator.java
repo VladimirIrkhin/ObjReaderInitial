@@ -21,42 +21,29 @@ public class Triangulator {
     private static List<Polygon> triangulatePolygon(Polygon p){
         List<Polygon> ans = new ArrayList<>();
         for (int i = 1; i < p.getVertexIndices().size() - 1; i++){
-            int a = p.getVertexIndices().get(0);
-            int b = p.getVertexIndices().get(i);
-            int c = p.getVertexIndices().get(i + 1);
-
             Polygon t = new Polygon();
-            ArrayList<Integer> v = new ArrayList<>();
-            v.add(a);
-            v.add(b);
-            v.add(c);
-            t.setVertexIndices(v);
+            t.setVertexIndices(extract3(p.getVertexIndices(), 0, i, i + 1));
 
             if (p.getTextureVertexIndices().size() > 0) {
-                int d = p.getTextureVertexIndices().get(0);
-                int e = p.getTextureVertexIndices().get(i);
-                int f = p.getTextureVertexIndices().get(i + 1);
-                ArrayList<Integer> w = new ArrayList<>();
-                w.add(d);
-                w.add(e);
-                w.add(f);
-                t.setTextureVertexIndices(w);
+                t.setTextureVertexIndices(extract3(p.getTextureVertexIndices(), 0, i, i + 1));
             }
 
             if (p.getNormalIndices().size() > 0) {
-                int d = p.getNormalIndices().get(0);
-                int e = p.getNormalIndices().get(i);
-                int f = p.getNormalIndices().get(i + 1);
-                ArrayList<Integer> w = new ArrayList<>();
-                w.add(d);
-                w.add(e);
-                w.add(f);
-                t.setNormalIndices(w);
+                t.setNormalIndices(extract3(p.getNormalIndices(), 0, i, i + 1));
             }
-
             ans.add(t);
-
         }
         return ans;
+    }
+
+    private static ArrayList<Integer> extract3(List<Integer> data, int idx1, int idx2, int idx3){
+        int a = data.get(idx1);
+        int b = data.get(idx2);
+        int c = data.get(idx3);
+        ArrayList<Integer> res = new ArrayList<>();
+        res.add(a);
+        res.add(b);
+        res.add(c);
+        return res;
     }
 }
