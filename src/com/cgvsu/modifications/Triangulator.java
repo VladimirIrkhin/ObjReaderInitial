@@ -9,6 +9,7 @@ import java.util.List;
 public class Triangulator {
     public static Model triangulate(Model m) {
         Model result = new Model();
+        result.vertices = new ArrayList<>(m.vertices);
         for (Polygon p : m.polygons){
             result.polygons.addAll(triangulatePolygon(p));
         }
