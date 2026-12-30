@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 
 public class TriangulatorTest {
     @Test
@@ -273,33 +276,77 @@ public class TriangulatorTest {
         }
     }
 
+    @Test
     public void testSimpleTriangulationDeepCopyVertices(){
         Model m = new Model();
         m.vertices.add(new Vector3f(0, 0, 0));
         m.vertices.add(new Vector3f(0, 1, 0));
         m.vertices.add(new Vector3f(1, 1, 0));
         m.vertices.add(new Vector3f(1, 0, 0));
-
-
-        Polygon p = new Polygon();
-        ArrayList<Integer> arr = new ArrayList<>(Arrays.asList(0, 1, 2, 3));
-        p.setVertexIndices(arr);
-        m.polygons.add(p);
-
+        m.polygons.add(createPolygon(List.of(0, 1, 2, 3), null, null));
 
         Model r = Triangulator.triangulate(m);
-        Assertions.assertEquals(m.vertices.size(), r.vertices.size());
-        for (int i = 0; i < m.vertices.size(); i++){
-            Assertions.assertTrue(m.vertices.get(i).equals(r.vertices.get(i)));
-        }
+
+        testArrays(m.vertices, r.vertices, Assertions::assertEquals);
 
         for (int i = 0; i < m.vertices.size(); i++){
             m.vertices.get(i).x += 1;
         }
 
-        for (int i = 0; i < m.vertices.size(); i++){
-            Assertions.assertNotEquals(m.vertices.get(i), r.vertices.get(i));
-            Assertions.assertFalse(m.vertices.get(i).equals(r.vertices.get(i)));
+        testArrays(m.vertices, r.vertices, Assertions::assertNotEquals);
+    }
+
+    @Test
+    public void testSimpleTriangulationDeepCopyNormals(){
+        Model m = new Model();
+        m.vertices.add(new Vector3f(0, 0, 0));
+        m.vertices.add(new Vector3f(0, 1, 0));
+        m.vertices.add(new Vector3f(1, 1, 0));
+        m.vertices.add(new Vector3f(1, 0, 0));
+        m.normals.add(new Vector3f(1, 2, 3));
+        m.normals.add(new Vector3f(4, 5, 6));
+        m.normals.add(new Vector3f(9, 8, 7));
+        m.polygons.add(createPolygon(List.of(0, 1, 2, 3), null, null));
+
+        Model r = Triangulator.triangulate(m);
+
+        testArrays(m.normals, r.normals, Assertions::assertEquals);
+
+        for (int i = 0; i < m.normals.size(); i++){
+            m.normals.get(i).x += 1;
+        }
+
+        testArrays(m.normals, r.normals, Assertions::assertNotEquals);
+
+    }
+
+    @Test
+    public void testSimpleTriangulationDeepCopyTextures(){
+        Model m = new Model();
+        m.vertices.add(new Vector3f(0, 0, 0));
+        m.vertices.add(new Vector3f(0, 1, 0));
+        m.vertices.add(new Vector3f(1, 1, 0));
+        m.vertices.add(new Vector3f(1, 0, 0));
+        m.textureVertices.add(new Vector2f(1, 2));
+        m.textureVertices.add(new Vector2f(4, 5));
+        m.textureVertices.add(new Vector2f(9, 8));
+        m.polygons.add(createPolygon(List.of(0, 1, 2, 3), null, null));
+
+        Model r = Triangulator.triangulate(m);
+
+        testArrays(m.textureVertices, r.textureVertices, Assertions::assertEquals);
+
+        for (int i = 0; i < m.textureVertices.size(); i++){
+            m.textureVertices.get(i).x += 1;
+        }
+
+        testArrays(m.textureVertices, r.textureVertices, Assertions::assertNotEquals);
+    }
+
+    private static <T> void testArrays(List<T> a, List<T> b, BiConsumer<T, T> check){
+        Assertions.assertEquals(a.size(), b.size());
+        for (int i = 0; i < a.size(); i++){
+            check.accept(a.get(i), b.get(i));
         }
     }
 }
