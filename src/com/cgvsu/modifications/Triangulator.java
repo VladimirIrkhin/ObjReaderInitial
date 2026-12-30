@@ -10,6 +10,8 @@ public class Triangulator {
     public static Model triangulate(Model m) {
         Model result = new Model();
         result.vertices = new ArrayList<>(m.vertices);
+        result.textureVertices = new ArrayList<>(m.textureVertices);
+        result.normals = new ArrayList<>(m.normals);
         for (Polygon p : m.polygons){
             result.polygons.addAll(triangulatePolygon(p));
         }
